@@ -1,0 +1,11 @@
+.DS_Store
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.webm
+*.bin
+models/
+recordings/
+audio/
