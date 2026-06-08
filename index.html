@@ -457,6 +457,7 @@
           <div class="row footer-actions">
             <button class="btn btn-success" onclick="downloadTranscript()">Download text file</button>
             <button class="btn btn-secondary" onclick="copyTranscriptText()">Copy text</button>
+            <button class="btn btn-danger" onclick="clearTranscriptTerminal()">Clear terminal</button>
           </div>
         </section>
       </main>
@@ -626,6 +627,11 @@
       }
 
       // ===== 推理（固定英文） =====
+      function clearTranscriptTerminal() {
+        const output = document.getElementById('output');
+        if (output) output.value = '';
+      }
+
       function onProcess(translate) {
         if (!MODEL_READY) {
           printTextarea('未检测到模型文件 whisper.bin。请先下载模型文件，并在 Model Setup 中选择本地 .bin 模型。');
@@ -646,6 +652,7 @@
 
         if (!audio) { printTextarea('未检测到音频数据，请先选择音频文件'); return; }
 
+        clearTranscriptTerminal();
         printTextarea('\n开始转写，可能需要一些时间，请耐心等待 …\n');
 
         setTimeout(function() {
