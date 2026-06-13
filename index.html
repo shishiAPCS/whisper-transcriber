@@ -100,15 +100,15 @@
 
       .layout-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 18px;
         align-items: stretch;
       }
 
       .card { margin: 0; display: flex; flex-direction: column; }
       .full-span { grid-column: 1 / -1; }
-      .top-card { min-height: 520px; }
-      .top-card .input-block:last-child { margin-top: auto; }
+      .top-card { min-height: 0; }
+      .top-card .input-block:last-child { margin-top: 12px; }
 
       .section-title {
         display: flex;
@@ -175,7 +175,9 @@
       .btn-secondary { background-color: #ddd; }
       .btn-danger { background-color: var(--danger-color); color: #fff; }
       .btn-success { background-color: var(--success-color); color: #fff; }
+      .btn-warning { background-color: var(--warning-color); color: #111; }
       .btn[disabled] { opacity: .55; cursor: not-allowed; filter: grayscale(.35); }
+      .btn.btn-warning[disabled] { opacity: 1; filter: none; }
       .btn[disabled]:active { transform: none; box-shadow: 4px 4px 0 var(--border-color); }
 
       .file-btn input[type="file"] {
@@ -253,11 +255,14 @@
         width: 100%;
         font-size: 2.35rem;
         padding: 18px 24px;
+        line-height: 1.05;
+        text-align: center;
+        white-space: normal;
       }
 
       #output {
         width: 100%;
-        min-height: 360px;
+        min-height: 180px;
         margin-top: 12px;
         border: 6px solid var(--border-color);
         box-shadow: inset 0 0 0 3px #1f1f1f;
@@ -293,6 +298,115 @@
         margin-top: 8px;
       }
 
+      .caption-player {
+        display: grid;
+        gap: 12px;
+      }
+
+      .caption-toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .caption-search {
+        width: 100%;
+        min-height: 48px;
+        border: 4px solid var(--border-color);
+        background: #fff;
+        color: #111;
+        padding: 8px 12px;
+        font-family: var(--ui-font);
+        font-size: 1.35rem;
+        outline: none;
+        box-shadow: inset 0 0 0 2px #ddd;
+      }
+
+      .caption-search:focus {
+        box-shadow: inset 0 0 0 2px var(--primary-color);
+      }
+
+      .caption-list {
+        max-height: 360px;
+        overflow-y: auto;
+        border: 6px solid var(--border-color);
+        background: #fff;
+        padding: 8px;
+        box-shadow: inset 0 0 0 3px #d8d8d8;
+      }
+
+      .caption-empty {
+        color: var(--muted-text);
+        font-size: 1.25rem;
+        padding: 10px;
+      }
+
+      .caption-line {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr);
+        column-gap: 14px;
+        row-gap: 4px;
+        align-items: start;
+        border: 3px solid transparent;
+        background: #fdfdfd;
+        color: #111;
+        cursor: pointer;
+        font-size: 1.3rem;
+        line-height: 1.35;
+        padding: 8px 10px;
+        user-select: text;
+      }
+
+      .caption-line + .caption-line {
+        margin-top: 6px;
+      }
+
+      .caption-line:hover,
+      .caption-line:focus-visible {
+        border-color: #777;
+        outline: none;
+      }
+
+      .caption-line.active {
+        background: var(--warning-color);
+        border-color: var(--border-color);
+        box-shadow: 3px 3px 0 var(--border-color);
+      }
+
+      .caption-line.match:not(.active) {
+        background: #d8ffd8;
+        border-color: var(--success-color);
+      }
+
+      .caption-time {
+        color: #0b57d0;
+        font-family: var(--pixel-font);
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      .caption-text {
+        color: #111;
+        min-width: 0;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+
+      .debug-terminal {
+        margin-top: 16px;
+      }
+
+      .debug-terminal summary {
+        cursor: pointer;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #111;
+      }
+
+      .debug-terminal #output {
+        max-height: 260px;
+      }
 
 
       .model-downloads {
@@ -353,7 +467,10 @@
         .btn, .rpg-btn, .file-btn { width: 100%; }
         .model-downloads { grid-template-columns: 1fr; }
         .status-box { grid-template-columns: 1fr; }
-        #output { min-height: 300px; font-size: 1rem; }
+        .caption-toolbar { display: block; }
+        .caption-line { grid-template-columns: 1fr; row-gap: 4px; font-size: 1.2rem; }
+        .caption-time { white-space: normal; }
+        #output { min-height: 160px; font-size: 1rem; }
       }
     </style>
     <link rel="icon" href="data:,">
@@ -432,11 +549,6 @@
             <input class="native-file" type="file" id="fileInput" accept=".wav,.mp3,.m4a,.aac,.ogg,.webm,audio/wav,audio/x-wav,audio/wave,audio/mpeg,audio/mp3,audio/mpeg3,audio/x-mp3,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/webm,audio/*" onchange="loadAudio(event)" />
           </div>
 
-          <div id="audio-preview-wrap" class="audio-preview-block hidden">
-            <label>Preview selected audio:</label>
-            <audio id="audio-preview" controls preload="metadata"></audio>
-            <div class="audio-hint">播放预览只在本地浏览器进行，不会上传音频。</div>
-          </div>
         </section>
 
         <section class="card rpg-box action-card full-span">
@@ -444,16 +556,33 @@
             <span class="step-badge">3</span>
             <h2>Transcribe</h2>
           </div>
-          <button class="btn btn-primary big-action" data-needs-fs disabled onclick="onProcess(false);">Start transcribing</button>
+          <button class="btn btn-primary big-action" id="transcribe-button" data-needs-fs disabled onclick="onProcess(false);">Start transcribing</button>
           <div class="small" style="margin-top:10px;">本页面固定识别英文（*.en 模型）。点击后请等待下方终端输出停止更新。</div>
         </section>
 
         <section class="card rpg-box full-span">
           <div class="section-title">
             <span class="step-badge">4</span>
-            <h2>Transcript Terminal</h2>
+            <h2>Transcript Playback</h2>
           </div>
-          <textarea id="output" rows="20" spellcheck="false"></textarea>
+          <div class="caption-player">
+            <div id="audio-preview-wrap" class="audio-preview-block hidden">
+              <label>Selected audio:</label>
+              <audio id="audio-preview" controls preload="metadata"></audio>
+              <div class="audio-hint">播放预览只在本地浏览器进行，不会上传音频。</div>
+            </div>
+            <div class="caption-toolbar">
+              <input id="caption-search" class="caption-search" type="search" placeholder="Search transcript..." aria-label="Search transcript">
+            </div>
+            <div id="caption-list" class="caption-list" aria-live="polite">
+              <div class="caption-empty">No transcript yet.</div>
+            </div>
+          </div>
+
+          <details class="debug-terminal">
+            <summary>Debug terminal / raw output</summary>
+            <textarea id="output" rows="8" spellcheck="false"></textarea>
+          </details>
           <div class="row footer-actions">
             <button class="btn btn-success" onclick="downloadTranscript()">Download text file</button>
             <button class="btn btn-secondary" onclick="copyTranscriptText()">Copy text</button>
@@ -478,9 +607,37 @@
       let FS_READY   = false;
       let MODEL_READY= false;
       let PENDING_MODEL = null;
+      let TRANSCRIBING = false;
+      let modelImportGeneration = 0;
+
+      const MODEL_CACHE_STORE = 'models';
+      const MANUAL_MODEL_CACHE_KEY = 'manual:whisper.bin';
+      const MANUAL_MODEL_METADATA_KEY = 'manual:whisper.metadata';
 
       function enableFsButtons() {
         document.querySelectorAll('[data-needs-fs]').forEach(b => b.disabled = false);
+      }
+
+      function getTranscribeButton() {
+        return document.getElementById('transcribe-button');
+      }
+
+      function setTranscribeButtonState(state) {
+        const button = getTranscribeButton();
+        if (!button) return;
+
+        const states = {
+          ready: { text: 'Start transcribing', className: 'btn-primary', disabled: !FS_READY },
+          processing: { text: 'Transcribing... please wait', className: 'btn-warning', disabled: true },
+          done: { text: 'All done', className: 'btn-success', disabled: false },
+          error: { text: 'Transcription failed', className: 'btn-danger', disabled: false }
+        };
+        const config = states[state] || states.ready;
+
+        button.textContent = config.text;
+        button.disabled = config.disabled;
+        button.classList.remove('btn-primary', 'btn-warning', 'btn-success', 'btn-danger');
+        button.classList.add(config.className);
       }
 
       // 控制台输出函数在 helpers.js 里
@@ -500,7 +657,12 @@
         onRuntimeInitialized() {
           FS_READY = true;
           enableFsButtons();
-          if (PENDING_MODEL) { tryStoreFS('whisper.bin', PENDING_MODEL); PENDING_MODEL = null; }
+          if (PENDING_MODEL) {
+            tryStoreFS('whisper.bin', PENDING_MODEL);
+            PENDING_MODEL = null;
+          } else {
+            restoreCachedModelIfAvailable();
+          }
         },
         onAbort: (what) => { printTextarea('ABORT: ' + what); },
       };
@@ -515,13 +677,192 @@
       // 你这版构建为单线程：先固定 1，避免线上 abort；将来换线程版再提升
       var nthreads = 1;
 
+      function formatModelCacheError(err) {
+        return err && err.message ? err.message : String(err || 'unknown error');
+      }
+
+      function setModelStatus(text) {
+        const el = document.getElementById('model-whisper-status');
+        if (el) el.textContent = text;
+      }
+
+      function openModelCacheDb() {
+        return new Promise(function(resolve, reject) {
+          if (!indexedDB) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+
+          let request = null;
+          try {
+            request = indexedDB.open(dbName, dbVersion);
+          } catch (err) {
+            reject(err);
+            return;
+          }
+
+          request.onupgradeneeded = function(event) {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(MODEL_CACHE_STORE)) {
+              db.createObjectStore(MODEL_CACHE_STORE, { autoIncrement: false });
+            }
+          };
+
+          request.onsuccess = function(event) {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(MODEL_CACHE_STORE)) {
+              db.close();
+              reject(new Error('IndexedDB object store "' + MODEL_CACHE_STORE + '" is missing'));
+              return;
+            }
+            resolve(db);
+          };
+
+          request.onerror = function() {
+            reject(request.error || new Error('failed to open IndexedDB'));
+          };
+          request.onblocked = function() {
+            reject(new Error('IndexedDB open blocked'));
+          };
+          request.onabort = function() {
+            reject(request.error || new Error('IndexedDB open aborted'));
+          };
+        });
+      }
+
+      function normalizeModelCacheBytes(data) {
+        if (data instanceof Uint8Array) return data;
+        if (data instanceof ArrayBuffer) return new Uint8Array(data);
+        if (ArrayBuffer.isView(data)) {
+          return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        }
+        return null;
+      }
+
+      async function saveManualModelToCache(fileName, fileSize, uint8Array) {
+        if (!uint8Array || !uint8Array.byteLength) {
+          throw new Error('manual model is empty');
+        }
+
+        const db = await openModelCacheDb();
+        return new Promise(function(resolve, reject) {
+          let tx = null;
+          try {
+            tx = db.transaction([MODEL_CACHE_STORE], 'readwrite');
+            const store = tx.objectStore(MODEL_CACHE_STORE);
+            store.put(uint8Array, MANUAL_MODEL_CACHE_KEY);
+            store.put({
+              name: fileName,
+              size: fileSize,
+              savedAt: Date.now()
+            }, MANUAL_MODEL_METADATA_KEY);
+          } catch (err) {
+            db.close();
+            reject(err);
+            return;
+          }
+
+          tx.oncomplete = function() {
+            db.close();
+            resolve();
+          };
+          tx.onerror = function() {
+            const err = tx.error || new Error('cache write failed');
+            db.close();
+            reject(err);
+          };
+          tx.onabort = function() {
+            const err = tx.error || new Error('cache write aborted');
+            db.close();
+            reject(err);
+          };
+        });
+      }
+
+      async function loadManualModelFromCache() {
+        const db = await openModelCacheDb();
+        return new Promise(function(resolve, reject) {
+          let tx = null;
+          let binaryRequest = null;
+          let metadataRequest = null;
+
+          try {
+            tx = db.transaction([MODEL_CACHE_STORE], 'readonly');
+            const store = tx.objectStore(MODEL_CACHE_STORE);
+            binaryRequest = store.get(MANUAL_MODEL_CACHE_KEY);
+            metadataRequest = store.get(MANUAL_MODEL_METADATA_KEY);
+          } catch (err) {
+            db.close();
+            reject(err);
+            return;
+          }
+
+          tx.oncomplete = function() {
+            db.close();
+            const bytes = normalizeModelCacheBytes(binaryRequest.result);
+            if (!bytes) {
+              resolve(null);
+              return;
+            }
+            if (!bytes.byteLength) {
+              reject(new Error('cached model is empty'));
+              return;
+            }
+
+            const metadata = metadataRequest.result || {};
+            resolve({
+              data: bytes,
+              metadata: {
+                name: metadata.name || 'whisper.bin',
+                size: metadata.size || bytes.byteLength,
+                savedAt: metadata.savedAt || 0
+              }
+            });
+          };
+          tx.onerror = function() {
+            const err = tx.error || new Error('cache read failed');
+            db.close();
+            reject(err);
+          };
+          tx.onabort = function() {
+            const err = tx.error || new Error('cache read aborted');
+            db.close();
+            reject(err);
+          };
+        });
+      }
+
+      async function restoreCachedModelIfAvailable() {
+        if (!FS_READY || !Module.FS_createDataFile) {
+          printTextarea('model-cache: skipped restore because FS is not ready');
+          return;
+        }
+
+        const restoreGeneration = modelImportGeneration;
+        try {
+          const cached = await loadManualModelFromCache();
+          if (!cached) return;
+          if (MODEL_READY || PENDING_MODEL || restoreGeneration !== modelImportGeneration) return;
+
+          model_whisper = cached.metadata.name || 'whisper.bin';
+          currentModelKey = 'local';
+          tryStoreFS('whisper.bin', cached.data);
+          setModelStatus('模型已从缓存恢复：' + model_whisper);
+          printTextarea('model-cache: restored cached model: ' + model_whisper);
+        } catch (err) {
+          printTextarea('model-cache: failed to restore model cache: ' + formatModelCacheError(err));
+        }
+      }
+
       // —— 把二进制写入 WASM FS（若 FS 未就绪先缓存）
       function tryStoreFS(fname, buf) {
         try { Module.FS_unlink(fname); } catch (_) {}
         Module.FS_createDataFile("/", fname, buf, true, true);
         MODEL_READY = true;
         instance = null; // If a different model is imported later, reinitialize on next transcription.
-        document.getElementById('model-whisper-status').textContent = '模型已就绪：' + (model_whisper || '');
+        setModelStatus('模型已就绪：' + (model_whisper || ''));
+        TRANSCRIBING = false;
+        setTranscribeButtonState('ready');
         printTextarea('storeFS: stored model: ' + fname + ' size: ' + buf.length);
       }
       function storeFS(fname, buf) {
@@ -537,8 +878,11 @@
       function loadFile(event, fname) {
         const file = event.target.files[0];
         if (!file) return;
+        modelImportGeneration += 1;
         model_whisper   = file.name;
         currentModelKey = 'local';
+        TRANSCRIBING = false;
+        setTranscribeButtonState('ready');
 
         printTextarea('正在加载本地模型：' + file.name + '（' + file.size + ' 字节）');
         printTextarea('请稍候 …');
@@ -547,6 +891,11 @@
         reader.onload = function() {
           const buf = new Uint8Array(reader.result);
           storeFS(fname, buf);
+          saveManualModelToCache(file.name, file.size, buf).then(function() {
+            printTextarea('model-cache: saved manual model to browser cache: ' + file.name);
+          }).catch(function(err) {
+            printTextarea('model-cache: failed to save model cache: ' + formatModelCacheError(err));
+          });
         };
         reader.readAsArrayBuffer(file);
       }
@@ -584,11 +933,247 @@
         wrap.classList.remove('hidden');
       }
 
+      const syncedTranscriptSegments = [];
+      const syncedTranscriptKeys = new Set();
+      let activeCaptionIndex = -1;
+
+      function timestampToSeconds(hours, minutes, seconds) {
+        return Number(hours) * 3600 + Number(minutes) * 60 + Number(String(seconds).replace(',', '.'));
+      }
+
+      function parseWhisperTimestampLine(line) {
+        const match = String(line || '').match(/^\s*\[(\d{2}):(\d{2}):(\d{2}(?:[\.,]\d{1,3})?)\s*-->\s*(\d{2}):(\d{2}):(\d{2}(?:[\.,]\d{1,3})?)\]\s*(.*?)\s*$/);
+        if (!match) return null;
+
+        const text = match[7].trim();
+        if (!text) return null;
+
+        const start = timestampToSeconds(match[1], match[2], match[3]);
+        const end = timestampToSeconds(match[4], match[5], match[6]);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+
+        return { start, end, text };
+      }
+
+      function formatCaptionTime(seconds) {
+        const total = Math.max(0, Math.floor(seconds || 0));
+        const hh = String(Math.floor(total / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+        const ss = String(total % 60).padStart(2, '0');
+        return hh + ':' + mm + ':' + ss;
+      }
+
+      function getAudioPlayer() {
+        return document.getElementById('audio-preview');
+      }
+
+      function hasSelectionInside(element) {
+        const selection = window.getSelection && window.getSelection();
+        return !!(selection && !selection.isCollapsed && element.contains(selection.anchorNode) && element.contains(selection.focusNode));
+      }
+
+      function safePlayAudio(player) {
+        try {
+          const playPromise = player.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function(err) {
+              console.warn('Audio play failed:', err);
+            });
+          }
+        } catch (err) {
+          console.warn('Audio play failed:', err);
+        }
+      }
+
+      function scrollCaptionLineIntoView(line, list) {
+        const lineRect = line.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
+
+        if (lineRect.top < listRect.top) {
+          list.scrollTop -= (listRect.top - lineRect.top) + 8;
+        } else if (lineRect.bottom > listRect.bottom) {
+          list.scrollTop += (lineRect.bottom - listRect.bottom) + 8;
+        }
+      }
+
+      function syncActiveCaption(index, shouldScroll) {
+        const list = document.getElementById('caption-list');
+        if (!list) return;
+
+        list.querySelectorAll('.caption-line.active').forEach(function(line) {
+          line.classList.remove('active');
+        });
+
+        activeCaptionIndex = index;
+        if (index < 0) return;
+
+        const activeLine = list.querySelector('.caption-line[data-segment-index="' + index + '"]');
+        if (activeLine) {
+          activeLine.classList.add('active');
+          if (shouldScroll) scrollCaptionLineIntoView(activeLine, list);
+        }
+      }
+
+      function updateActiveCaption(shouldScroll) {
+        const player = getAudioPlayer();
+        if (!player || syncedTranscriptSegments.length === 0) {
+          syncActiveCaption(-1, false);
+          return;
+        }
+
+        const currentTime = player.currentTime || 0;
+        let index = -1;
+        for (let i = 0; i < syncedTranscriptSegments.length; i++) {
+          const segment = syncedTranscriptSegments[i];
+          if (segment.start <= currentTime && currentTime < segment.end) {
+            index = i;
+            break;
+          }
+        }
+        syncActiveCaption(index, shouldScroll);
+      }
+
+      function seekToCaptionSegment(index) {
+        const player = getAudioPlayer();
+        const segment = syncedTranscriptSegments[index];
+        if (!player || !segment) return;
+
+        try {
+          player.currentTime = segment.start;
+        } catch (err) {
+          console.warn('Audio seek failed:', err);
+        }
+        updateActiveCaption(true);
+        safePlayAudio(player);
+      }
+
+      function renderSyncedTranscript() {
+        const list = document.getElementById('caption-list');
+        if (!list) return;
+
+        const search = document.getElementById('caption-search');
+        const query = search ? search.value.trim().toLowerCase() : '';
+        const fragment = document.createDocumentFragment();
+
+        if (syncedTranscriptSegments.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'caption-empty';
+          empty.textContent = 'No transcript yet.';
+          fragment.appendChild(empty);
+        } else {
+          syncedTranscriptSegments.forEach(function(segment, index) {
+            const line = document.createElement('div');
+            line.className = 'caption-line';
+            line.dataset.segmentIndex = String(index);
+            line.tabIndex = 0;
+            line.setAttribute('role', 'button');
+            line.setAttribute('aria-label', 'Seek to ' + formatCaptionTime(segment.start));
+
+            if (index === activeCaptionIndex) line.classList.add('active');
+            if (query && segment.text.toLowerCase().indexOf(query) !== -1) line.classList.add('match');
+
+            const time = document.createElement('span');
+            time.className = 'caption-time';
+            time.textContent = formatCaptionTime(segment.start) + ' - ' + formatCaptionTime(segment.end);
+
+            const text = document.createElement('span');
+            text.className = 'caption-text';
+            text.textContent = segment.text;
+
+            let pointerStart = null;
+            line.addEventListener('pointerdown', function(event) {
+              pointerStart = { x: event.clientX, y: event.clientY };
+            });
+            line.addEventListener('click', function(event) {
+              const moved = pointerStart && Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 4;
+              if (moved || hasSelectionInside(line)) return;
+              seekToCaptionSegment(index);
+            });
+            line.addEventListener('keydown', function(event) {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                seekToCaptionSegment(index);
+              }
+            });
+
+            line.appendChild(time);
+            line.appendChild(text);
+            fragment.appendChild(line);
+          });
+        }
+
+        list.textContent = '';
+        list.appendChild(fragment);
+      }
+
+      function clearSyncedTranscript() {
+        syncedTranscriptSegments.length = 0;
+        syncedTranscriptKeys.clear();
+        activeCaptionIndex = -1;
+
+        const search = document.getElementById('caption-search');
+        if (search) search.value = '';
+
+        renderSyncedTranscript();
+      }
+
+      function handleTranscriptionStatusLine(line) {
+        const text = String(line || '');
+        if (!TRANSCRIBING) return;
+
+        if (/whisper_print_timings:\s+total time\s*=/i.test(text)) {
+          TRANSCRIBING = false;
+          setTranscribeButtonState('done');
+        }
+      }
+
+      function handleWhisperOutputLine(line) {
+        handleTranscriptionStatusLine(line);
+
+        const segment = parseWhisperTimestampLine(line);
+        if (!segment) return;
+
+        const key = segment.start.toFixed(3) + '|' + segment.end.toFixed(3) + '|' + segment.text;
+        if (syncedTranscriptKeys.has(key)) return;
+
+        syncedTranscriptKeys.add(key);
+        syncedTranscriptSegments.push(segment);
+        syncedTranscriptSegments.sort(function(a, b) {
+          return a.start - b.start || a.end - b.end || a.text.localeCompare(b.text);
+        });
+        renderSyncedTranscript();
+        updateActiveCaption(false);
+      }
+      window.handleWhisperOutputLine = handleWhisperOutputLine;
+
+      function initCaptionPlayer() {
+        const search = document.getElementById('caption-search');
+        if (search) {
+          search.addEventListener('input', function() {
+            renderSyncedTranscript();
+            updateActiveCaption(false);
+          });
+        }
+
+        const player = getAudioPlayer();
+        if (player) {
+          player.addEventListener('timeupdate', function() { updateActiveCaption(true); });
+          player.addEventListener('seeked', function() { updateActiveCaption(true); });
+          player.addEventListener('play', function() { updateActiveCaption(true); });
+        }
+
+        renderSyncedTranscript();
+      }
+      initCaptionPlayer();
+
       function loadAudio(event) {
         ensureContext();
         const file = event.target.files[0];
         if (!file) return;
 
+        clearSyncedTranscript();
+        TRANSCRIBING = false;
+        setTranscribeButtonState('ready');
         updateAudioPreview(file);
 
         printTextarea('正在加载音频：' + file.name + '（' + file.size + ' 字节）');
@@ -639,13 +1224,22 @@
         }
 
         if (!instance) {
-          instance = Module.init('whisper.bin');
+          try {
+            instance = Module.init('whisper.bin');
+          } catch (err) {
+            printTextarea('初始化失败：' + (err && err.message || err));
+            TRANSCRIBING = false;
+            setTranscribeButtonState('error');
+            return;
+          }
           if (instance) {
             printTextarea('whisper 已初始化（实例 ID：' + instance + '）');
             const small = document.querySelector('#model .small');
             if (small) small.textContent = '模型已就绪：' + (model_whisper || '');
           } else {
             printTextarea('初始化失败：未获得 whisper 实例');
+            TRANSCRIBING = false;
+            setTranscribeButtonState('error');
             return;
           }
         }
@@ -653,14 +1247,22 @@
         if (!audio) { printTextarea('未检测到音频数据，请先选择音频文件'); return; }
 
         clearTranscriptTerminal();
+        TRANSCRIBING = true;
+        setTranscribeButtonState('processing');
         printTextarea('\n开始转写，可能需要一些时间，请耐心等待 …\n');
 
         setTimeout(function() {
           try {
             const ret = Module.full_default(instance, audio, 'en', nthreads, translate);
-            if (ret) printTextarea('whisper 返回代码：' + ret);
+            if (typeof ret === 'number' && ret !== 0) {
+              printTextarea('whisper 返回代码：' + ret);
+              TRANSCRIBING = false;
+              setTranscribeButtonState('error');
+            }
           } catch (err) {
             printTextarea('转写过程中出现异常：' + (err && err.message || err));
+            TRANSCRIBING = false;
+            setTranscribeButtonState('error');
           }
         }, 100);
       }
@@ -669,11 +1271,14 @@
       function pickTranscriptText() {
         const raw = document.getElementById('output').value || '';
         const lines = raw.split(/\r?\n/);
-        const tsRe = /^\[\d{2}:\d{2}:\d{2}\.\d{3} --> \d{2}:\d{2}:\d{2}\.\d{3}\]\s*/;
         let textLines = lines
-          .filter(l => tsRe.test(l))
-          .map(l => l.replace(tsRe, '').trim())
+          .map(l => parseWhisperTimestampLine(l))
+          .filter(Boolean)
+          .map(segment => segment.text)
           .filter(Boolean);
+        if (textLines.length === 0 && syncedTranscriptSegments.length > 0) {
+          textLines = syncedTranscriptSegments.map(segment => segment.text).filter(Boolean);
+        }
         if (textLines.length === 0) {
           textLines = lines
             .filter(l => !/^js:\s*/i.test(l))

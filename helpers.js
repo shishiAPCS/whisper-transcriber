@@ -16,6 +16,15 @@ var printTextarea = (function() {
             element.value += text + "\n";
             element.scrollTop = element.scrollHeight; // focus on bottom
         }
+        try {
+            if (typeof window !== 'undefined' && typeof window.handleWhisperOutputLine === 'function') {
+                String(text).split(/\r?\n/).forEach(function(line) {
+                    if (line.trim()) window.handleWhisperOutputLine(line);
+                });
+            }
+        } catch (err) {
+            console.warn('handleWhisperOutputLine failed:', err);
+        }
     };
 })();
 
