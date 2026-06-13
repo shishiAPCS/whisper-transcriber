@@ -499,7 +499,7 @@
             <span class="step-badge">1</span>
             <h2>Model Setup</h2>
           </div>
-          <p class="help-text">首次使用先下载一个模型文件，然后在下方选择这个 <code>.bin</code> 文件。模型文件只需要下载一次；以后打开网页时，直接从本地选择它即可。</p>
+          <p class="help-text">首次使用先下载一个模型文件，然后在下方选择这个 <code>.bin</code> 文件。模型会缓存在本机浏览器中，下次打开网页会自动恢复。</p>
 
           <div class="status-box">
             <span>Model status</span>
@@ -557,7 +557,7 @@
             <h2>Transcribe</h2>
           </div>
           <button class="btn btn-primary big-action" id="transcribe-button" data-needs-fs disabled onclick="onProcess(false);">Start transcribing</button>
-          <div class="small" style="margin-top:10px;">本页面固定识别英文（*.en 模型）。点击后请等待下方终端输出停止更新。</div>
+          <div class="small" style="margin-top:10px;">本工具固定识别英文录音。开始转录后请等待按钮显示"All done"。</div>
         </section>
 
         <section class="card rpg-box full-span">
