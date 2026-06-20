@@ -584,7 +584,7 @@
             <textarea id="output" rows="8" spellcheck="false"></textarea>
           </details>
           <div class="row footer-actions">
-            <button class="btn btn-success" onclick="downloadTranscript()">Download text file</button>
+            <button class="btn btn-success" onclick="copyWithAIPrompt()">Copy polish prompt</button>
             <button class="btn btn-secondary" onclick="copyTranscriptText()">Copy text</button>
             <button class="btn btn-danger" onclick="clearTranscriptTerminal()">Clear terminal</button>
           </div>
@@ -1306,6 +1306,44 @@
         const ok = document.execCommand('copy');
         temp.remove();
         return ok;
+      }
+
+      function hasTranscriptContent() {
+        if (syncedTranscriptSegments.length > 0) return true;
+
+        const output = document.getElementById('output');
+        return Boolean(output && output.value.split(/\r?\n/).some(function(line) {
+          return Boolean(parseWhisperTimestampLine(line));
+        }));
+      }
+
+      async function copyWithAIPrompt() {
+        const transcript = transcriptAsParagraph();
+        if (!hasTranscriptContent() || !transcript) {
+          const message = '尚无可用转录文本。请先转录音频。';
+          printTextarea(message);
+          alert(message);
+          return;
+        }
+
+        const prompt = [
+          'Please correct this spoken English transcript. Keep the meaning. Fix grammar, word choice, and sentence structure. Make it natural but not too formal. Then list the main changes in Simplified Chinese.',
+          '',
+          'Transcript:',
+          transcript
+        ].join('\n');
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(prompt);
+          } else if (!fallbackCopyText(prompt)) {
+            throw new Error('fallback copy failed');
+          }
+          alert('AI润色提示已复制。请将其粘贴到您的AI助手对话框中。');
+        } catch (err) {
+          printTextarea('复制失败：' + (err && err.message || err));
+          alert('Copy failed. Please try again.');
+        }
       }
 
       async function copyTranscriptText() {

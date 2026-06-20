@@ -72,8 +72,8 @@ https://shishiapcs.github.io/whisper-transcriber/
   * `All done` — finished
   * `Transcription failed` — error
 
-* **Transcript export**
-  Users can download the transcript as a `.txt` file.
+* **Copy polish prompt**
+  Users can copy a ready-to-paste AI speaking-coach prompt together with the cleaned transcript. The copied text can be pasted into ChatGPT, DeepSeek, Kimi, or another AI assistant for basic spoken-English correction. This feature is local-only and does not send any text automatically.
 
 * **Copy transcript**
   Users can copy the transcript as one clean paragraph without timestamps.
@@ -142,21 +142,25 @@ Use the **Transcript Playback** section to:
 * search transcript text
 * select and copy words or sentences
 
-### Step 6: Export or copy the transcript
+### Step 6: Copy the transcript or AI polish prompt
 
 Use:
-
-```text
-Download text file
-```
-
-or:
 
 ```text
 Copy text
 ```
 
-The exported/copied text is cleaned so it does not include timestamp markers.
+to copy the transcript as one clean paragraph.
+
+Use:
+
+```text
+Copy polish prompt
+```
+
+to copy a ready-to-paste AI correction prompt together with the cleaned transcript.
+
+The app does not send the transcript to any AI service automatically. After copying, paste it into the AI assistant of your choice.
 
 ## Browser Recommendation
 
@@ -231,7 +235,21 @@ https://shishiapcs.github.io/whisper-transcriber/
 
 If browser site data is cleared, the cached model will also be removed.
 
+The **Copy polish prompt** feature only copies text to the clipboard. It does not call ChatGPT, DeepSeek, Kimi, or any other API. If users paste the copied prompt into a third-party AI service, that service’s own privacy policy applies.
+
 ## Version Changes
+
+### 2026-06-20 Update: AI Polish Prompt Copy
+
+This update replaces the visible **Download text file** button with a new **Copy polish prompt** button.
+
+The new button copies a fixed spoken-English correction prompt together with the cleaned transcript. The transcript is copied as one clean paragraph without timestamps or debug logs.
+
+The copied prompt asks an AI assistant to correct grammar, word choice, and sentence structure while keeping the speaker's original meaning. It also asks the AI to list the main changes in Simplified Chinese.
+
+This is a frontend-only feature. It does not use an API, does not require a backend, and does not send any transcript text automatically. Users can paste the copied prompt into ChatGPT, DeepSeek, Kimi, or another AI assistant manually.
+
+The old transcript download function remains in the source code for possible future restoration, but the visible UI now prioritizes the AI polish prompt workflow.
 
 ### 2026-06-13 Update: Transcript Playback and Cached Model Restore
 
@@ -247,7 +265,7 @@ The section now includes:
 * transcript search box
 * synchronized transcript list
 * collapsible debug terminal
-* copy/download buttons
+* transcript copy controls
 
 This keeps audio playback and transcript reading in one place, so users do not need to jump between the top and bottom of the page.
 
@@ -331,17 +349,17 @@ Transcription failed        error
 
 The finished state is triggered by the final Whisper timing log instead of the early return value from the WASM call. This prevents the button from showing `All done` too early.
 
-#### 11. Copy/download behavior improved
+#### 11. Copy behavior improved
 
-The app still supports:
+The current visible UI supports:
 
-* `Download text file`
 * `Copy text`
+* `Copy polish prompt`
 * `Clear terminal`
 
 `Clear terminal` only clears the raw debug terminal. It does not remove the synced transcript.
 
-If the raw terminal is cleared, copy/download can still fall back to the synced transcript segments.
+If the raw terminal is cleared, both copy actions can still fall back to the synced transcript segments. The old `downloadTranscript()` function remains in source code for possible future restoration, but it has no visible button.
 
 #### 12. Conservative file changes
 
@@ -391,7 +409,7 @@ Major changes:
 * The tool focused on uploading student audio files.
 * Audio preview was added.
 * `Copy text` was added.
-* Copy/download output was cleaned to remove timestamps.
+* Copied transcript output was cleaned to remove timestamps.
 * Starting a new transcription cleared old terminal output to prevent mixed results.
 * `Clear terminal` was added.
 * Audio decoding failure messages were made clearer.
@@ -407,7 +425,7 @@ Features included:
 * multiple English models
 * file upload
 * microphone recording with a short time limit
-* transcript download
+* a transcript download control in the earlier version
 * browser IndexedDB caching for online model fetching
 
 Known limitation at that time:
