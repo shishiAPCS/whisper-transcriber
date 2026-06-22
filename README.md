@@ -16,21 +16,6 @@ https://shishiapcs.github.io/whisper-transcriber/
 
 ## Latest Updates
 
-### 2026-06-22 Update: Transcript Playback Keyboard Shortcuts
-
-This update adds keyboard shortcuts for faster transcript review. After loading an audio file and generating a transcript, you can control playback and move between transcript lines directly from the keyboard.
-
-**Shortcuts**
-
-| Key     | Action                               |
-| ------- | ------------------------------------ |
-| `Space` | Play / pause the selected audio      |
-| `←`     | Jump to the previous transcript line |
-| `→`     | Jump to the next transcript line     |
-
-The shortcuts are designed not to interfere with normal page interaction. They are ignored while typing in the transcript search box, editing text, or using buttons, links, and other interactive controls.
-
-
 ### 2026-06-20 Update: AI Polish Prompt and Chatbot Shortcuts
 
 This update refines the Transcript Playback footer for classroom feedback.
