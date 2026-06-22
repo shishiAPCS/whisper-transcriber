@@ -1447,8 +1447,15 @@
           return;
         }
 
+        // const prompt = [
+        //   'Please correct this spoken English transcript. Keep the meaning. Fix grammar, word choice, and sentence structure. Make it natural but not too formal. Then list the main changes in Simplified Chinese.',
+        //   '',
+        //   'Transcript:',
+        //   transcript
+        // ].join('\n');
+
         const prompt = [
-          'Please correct this spoken English transcript. Keep the meaning. Fix grammar, word choice, and sentence structure. Make it natural but not too formal. Then list the main changes in Simplified Chinese.',
+          'You are an experienced ESL speaking coach. Please correct this spoken English transcript while keeping the original meaning. Fix grammar, word choice, and sentence structure. Make it natural, clear, and conversational, but not overly formal. Then list the main changes in Simplified Chinese and briefly explain why they are better.',
           '',
           'Transcript:',
           transcript
